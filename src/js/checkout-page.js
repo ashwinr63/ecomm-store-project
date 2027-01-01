@@ -2,6 +2,7 @@ import "../css/main.css";
 import { formatMoney, getProduct } from "./data.js";
 import { clearCart, getCart, saveOrder } from "./store.js";
 import { mountChrome } from "./chrome.js";
+import { el } from "./dom.js";
 
 mountChrome();
 
@@ -13,48 +14,77 @@ function lines() {
     .filter((item) => item.product);
 }
 
+function field(label, inputAttrs) {
+  return el("label", { className: "field" }, [label, el("input", inputAttrs)]);
+}
+
 function renderForm() {
   const items = lines();
+  root.replaceChildren();
+
   if (!items.length) {
-    root.innerHTML = `<div class="empty"><h1>Nothing to check out</h1><p>Add a car to the cart before opening demo checkout.</p><p><a class="btn" href="index.html">Browse inventory</a></p></div>`;
+    root.append(
+      el("div", { className: "empty" }, [
+        el("h1", { text: "Nothing to check out" }),
+        el("p", { text: "Add a car to the cart before opening demo checkout." }),
+        el("p", {}, [el("a", { className: "btn", href: "index.html", text: "Browse inventory" })]),
+      ]),
+    );
     return;
   }
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.qty, 0);
-  root.innerHTML = `
-    <div class="notice">
-      <strong>Demo checkout.</strong> No payment is processed and no card details are sent anywhere. Use any sample values to complete the reservation.
-    </div>
-    <div class="product-layout">
-      <form class="panel" data-checkout-form novalidate>
-        <h1>Reserve your cars</h1>
-        <div class="form-grid">
-          <label class="field">Full name<input name="name" required autocomplete="name"></label>
-          <label class="field">Email<input name="email" type="email" required autocomplete="email"></label>
-          <label class="field">Phone<input name="phone" type="tel" required autocomplete="tel"></label>
-          <label class="field">City<input name="city" required autocomplete="address-level2"></label>
-          <label class="field full">Street address<input name="address" required autocomplete="street-address"></label>
-          <label class="field">Card name<input name="cardName" required autocomplete="cc-name" placeholder="Demo cardholder"></label>
-          <label class="field">Card number<input name="card" required inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242"></label>
-          <label class="field">Expiry<input name="expiry" required placeholder="12/29" autocomplete="cc-exp"></label>
-          <label class="field">CVC<input name="cvc" required inputmode="numeric" autocomplete="cc-csc" placeholder="123"></label>
-        </div>
-        <p data-form-error class="notice" hidden></p>
-        <button class="btn" type="submit">Place demo order</button>
-      </form>
-      <aside class="summary">
-        <h2>Summary</h2>
-        <ul>
-          ${items.map((item) => `<li>${item.qty} × ${item.product.name} · ${formatMoney(item.product.price * item.qty)}</li>`).join("")}
-        </ul>
-        <p><strong>Total ${formatMoney(subtotal)}</strong></p>
-      </aside>
-    </div>
-  `;
+  const form = el("form", { className: "panel", dataset: { checkoutForm: "" }, novalidate: true }, [
+    el("h1", { text: "Reserve your cars" }),
+    el("div", { className: "form-grid" }, [
+      field("Full name", { name: "name", required: true, autocomplete: "name" }),
+      field("Email", { name: "email", type: "email", required: true, autocomplete: "email" }),
+      field("Phone", { name: "phone", type: "tel", required: true, autocomplete: "tel" }),
+      field("City", { name: "city", required: true, autocomplete: "address-level2" }),
+      el("label", { className: "field full" }, [
+        "Street address",
+        el("input", { name: "address", required: true, autocomplete: "street-address" }),
+      ]),
+      field("Card name", { name: "cardName", required: true, autocomplete: "cc-name", placeholder: "Demo cardholder" }),
+      field("Card number", {
+        name: "card",
+        required: true,
+        inputmode: "numeric",
+        autocomplete: "cc-number",
+        placeholder: "4242 4242 4242 4242",
+      }),
+      field("Expiry", { name: "expiry", required: true, placeholder: "12/29", autocomplete: "cc-exp" }),
+      field("CVC", { name: "cvc", required: true, inputmode: "numeric", autocomplete: "cc-csc", placeholder: "123" }),
+    ]),
+    el("p", { dataset: { formError: "" }, className: "notice", hidden: true }),
+    el("button", { className: "btn", type: "submit", text: "Place demo order" }),
+  ]);
 
-  root.querySelector("[data-checkout-form]").addEventListener("submit", (event) => {
+  root.append(
+    el("div", { className: "notice" }, [
+      el("strong", { text: "Demo checkout." }),
+      " No payment is processed and no card details are sent anywhere. Use any sample values to complete the reservation.",
+    ]),
+    el("div", { className: "product-layout" }, [
+      form,
+      el("aside", { className: "summary" }, [
+        el("h2", { text: "Summary" }),
+        el(
+          "ul",
+          {},
+          items.map((item) =>
+            el("li", {
+              text: `${item.qty} × ${item.product.name} · ${formatMoney(item.product.price * item.qty)}`,
+            }),
+          ),
+        ),
+        el("p", {}, [el("strong", { text: `Total ${formatMoney(subtotal)}` })]),
+      ]),
+    ]),
+  );
+
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const form = event.currentTarget;
     const error = form.querySelector("[data-form-error]");
     if (!form.checkValidity()) {
       error.hidden = false;
@@ -77,16 +107,22 @@ function renderForm() {
 }
 
 function renderConfirm(order) {
-  root.innerHTML = `
-    <div class="panel">
-      <p class="eyebrow">Order ${order.id}</p>
-      <h1>Reservation received</h1>
-      <p>Thanks, ${order.customer.name}. This is a demo confirmation only. A Shelby advisor would normally call to book a viewing.</p>
-      <ul>${order.items.map((item) => `<li>${item.qty} × ${item.name}</li>`).join("")}</ul>
-      <p><strong>Demo total ${formatMoney(order.total)}</strong></p>
-      <p><a class="btn" href="index.html">Back to inventory</a></p>
-    </div>
-  `;
+  root.replaceChildren(
+    el("div", { className: "panel" }, [
+      el("p", { className: "eyebrow", text: `Order ${order.id}` }),
+      el("h1", { text: "Reservation received" }),
+      el("p", {
+        text: `Thanks, ${order.customer.name}. This is a demo confirmation only. A Shelby advisor would normally call to book a viewing.`,
+      }),
+      el(
+        "ul",
+        {},
+        order.items.map((item) => el("li", { text: `${item.qty} × ${item.name}` })),
+      ),
+      el("p", {}, [el("strong", { text: `Demo total ${formatMoney(order.total)}` })]),
+      el("p", {}, [el("a", { className: "btn", href: "index.html", text: "Back to inventory" })]),
+    ]),
+  );
 }
 
 renderForm();

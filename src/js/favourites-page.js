@@ -2,6 +2,7 @@ import "../css/main.css";
 import { formatMoney, getProduct } from "./data.js";
 import { addToCart, getFavourites, toggleFavourite } from "./store.js";
 import { mountChrome, toast } from "./chrome.js";
+import { el, productHref, safeImageSrc } from "./dom.js";
 
 mountChrome();
 
@@ -9,29 +10,45 @@ const root = document.querySelector("[data-favourites]");
 
 function render() {
   const items = getFavourites().map(getProduct).filter(Boolean);
+  root.replaceChildren();
+
   if (!items.length) {
-    root.innerHTML = `<div class="empty"><h2>No saved cars yet</h2><p>Tap the heart on a listing to keep it here.</p><p><a class="btn" href="index.html">Browse inventory</a></p></div>`;
+    root.append(
+      el("div", { className: "empty" }, [
+        el("h2", { text: "No saved cars yet" }),
+        el("p", { text: "Tap the heart on a listing to keep it here." }),
+        el("p", {}, [el("a", { className: "btn", href: "index.html", text: "Browse inventory" })]),
+      ]),
+    );
     return;
   }
 
-  root.innerHTML = `<div class="grid">${items
-    .map(
-      (product) => `
-      <article class="card">
-        <a class="card-media" href="product.html?id=${product.id}">
-          <img src="${product.images[0].src}" alt="${product.images[0].alt}">
-        </a>
-        <div class="card-body">
-          <h2><a href="product.html?id=${product.id}">${product.name}</a></h2>
-          <p class="price">${formatMoney(product.price)}</p>
-          <div class="card-actions">
-            <button class="btn" type="button" data-add="${product.id}">Add to cart</button>
-            <button class="btn btn-secondary" type="button" data-remove="${product.id}">Remove</button>
-          </div>
-        </div>
-      </article>`,
-    )
-    .join("")}</div>`;
+  root.append(
+    el(
+      "div",
+      { className: "grid" },
+      items.map((product) =>
+        el("article", { className: "card" }, [
+          el("a", { className: "card-media", href: productHref(product.id) }, [
+            el("img", { src: safeImageSrc(product.images[0].src), alt: product.images[0].alt }),
+          ]),
+          el("div", { className: "card-body" }, [
+            el("h2", {}, [el("a", { href: productHref(product.id), text: product.name })]),
+            el("p", { className: "price", text: formatMoney(product.price) }),
+            el("div", { className: "card-actions" }, [
+              el("button", { className: "btn", type: "button", dataset: { add: product.id }, text: "Add to cart" }),
+              el("button", {
+                className: "btn btn-secondary",
+                type: "button",
+                dataset: { remove: product.id },
+                text: "Remove",
+              }),
+            ]),
+          ]),
+        ]),
+      ),
+    ),
+  );
 }
 
 root.addEventListener("click", (event) => {

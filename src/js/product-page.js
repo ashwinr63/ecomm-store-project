@@ -2,6 +2,7 @@ import "../css/main.css";
 import { colourLabel, formatMoney, fuelLabel, getProduct, products } from "./data.js";
 import { addToCart, isFavourite, toggleFavourite } from "./store.js";
 import { mountChrome, stars, toast } from "./chrome.js";
+import { el, productHref, safeImageSrc } from "./dom.js";
 
 mountChrome();
 
@@ -12,74 +13,103 @@ const product = id ? getProduct(id) : null;
 
 if (!product) {
   document.title = "Car not found · Shelby Auto Company";
-  root.innerHTML = `
-    <div class="empty">
-      <h1>That car is no longer on the lot</h1>
-      <p>The listing may have sold, or the link is incomplete. Browse the current inventory instead.</p>
-      <p><a class="btn" href="index.html">Back to inventory</a></p>
-    </div>
-  `;
+  root.replaceChildren(
+    el("div", { className: "empty" }, [
+      el("h1", { text: "That car is no longer on the lot" }),
+      el("p", { text: "The listing may have sold, or the link is incomplete. Browse the current inventory instead." }),
+      el("p", {}, [el("a", { className: "btn", href: "index.html", text: "Back to inventory" })]),
+    ]),
+  );
 } else {
   document.title = `${product.name} · Shelby Auto Company`;
   const saved = isFavourite(product.id);
-  root.innerHTML = `
-    <nav aria-label="Breadcrumb"><a href="index.html">Inventory</a> / ${product.name}</nav>
-    <div class="product-layout">
-      <div class="gallery">
-        <div class="gallery-main">
-          <img data-main-image src="${product.images[0].src}" alt="${product.images[0].alt}" width="1200" height="750">
-        </div>
-        <div class="thumbs" data-thumbs>
-          ${product.images
-            .map(
-              (image, index) => `
-            <button type="button" data-thumb="${index}" aria-current="${index === 0}" aria-label="Show photo ${index + 1}">
-              <img src="${image.src}" alt="">
-            </button>`,
-            )
-            .join("")}
-        </div>
-      </div>
-      <div>
-        <p class="eyebrow">${product.year} · ${product.body}</p>
-        <h1>${product.name}</h1>
-        <p class="stars" aria-label="${product.rating} out of 5 stars">${stars(product.rating)} ${product.rating.toFixed(1)} · ${product.reviews} reviews</p>
-        <div class="price-row">
-          <span class="price">${formatMoney(product.price)}</span>
-          ${product.compareAt ? `<span class="compare">${formatMoney(product.compareAt)}</span>` : ""}
-        </div>
-        <p>${product.description}</p>
-        <div class="meta-row">
-          ${product.fuels.map((fuel) => `<span class="chip">${fuelLabel(fuel)}</span>`).join("")}
-          <span class="chip">${colourLabel(product.colour)}</span>
-        </div>
-        <div class="card-actions" style="margin:18px 0">
-          <button class="btn" type="button" data-add>Add to cart</button>
-          <button class="btn btn-secondary fav-btn" type="button" data-fav aria-pressed="${saved}">${saved ? "Saved" : "Save"}</button>
-          <a class="btn btn-secondary" href="checkout.html">Demo checkout</a>
-        </div>
-        <table class="specs">
-          <tbody>
-            <tr><th>Mileage</th><td>${product.mileage.toLocaleString()} km</td></tr>
-            <tr><th>Transmission</th><td>${product.transmission}</td></tr>
-            <tr><th>Drivetrain</th><td>${product.drivetrain}</td></tr>
-            <tr><th>Seats</th><td>${product.seats}</td></tr>
-            <tr><th>Fuel</th><td>${product.fuels.map(fuelLabel).join(", ")}</td></tr>
-            <tr><th>Colour</th><td>${colourLabel(product.colour)}</td></tr>
-          </tbody>
-        </table>
-        <h2>Highlights</h2>
-        <ul class="highlights">${product.highlights.map((item) => `<li>${item}</li>`).join("")}</ul>
-      </div>
-    </div>
-  `;
+  const mainImage = product.images[0];
+
+  root.replaceChildren(
+    el("nav", { "aria-label": "Breadcrumb" }, [
+      el("a", { href: "index.html", text: "Inventory" }),
+      ` / ${product.name}`,
+    ]),
+    el("div", { className: "product-layout" }, [
+      el("div", { className: "gallery" }, [
+        el("div", { className: "gallery-main" }, [
+          el("img", {
+            dataset: { mainImage: "" },
+            src: safeImageSrc(mainImage.src),
+            alt: mainImage.alt,
+            width: "1200",
+            height: "750",
+          }),
+        ]),
+        el(
+          "div",
+          { className: "thumbs", dataset: { thumbs: "" } },
+          product.images.map((image, index) =>
+            el(
+              "button",
+              {
+                type: "button",
+                dataset: { thumb: String(index) },
+                "aria-current": String(index === 0),
+                "aria-label": `Show photo ${index + 1}`,
+              },
+              [el("img", { src: safeImageSrc(image.src), alt: "" })],
+            ),
+          ),
+        ),
+      ]),
+      el("div", {}, [
+        el("p", { className: "eyebrow", text: `${product.year} · ${product.body}` }),
+        el("h1", { text: product.name }),
+        el("p", { className: "stars", "aria-label": `${product.rating} out of 5 stars` }, [
+          `${stars(product.rating)} ${product.rating.toFixed(1)} · ${product.reviews} reviews`,
+        ]),
+        el("div", { className: "price-row" }, [
+          el("span", { className: "price", text: formatMoney(product.price) }),
+          product.compareAt ? el("span", { className: "compare", text: formatMoney(product.compareAt) }) : null,
+        ]),
+        el("p", { text: product.description }),
+        el("div", { className: "meta-row" }, [
+          ...product.fuels.map((fuel) => el("span", { className: "chip", text: fuelLabel(fuel) })),
+          el("span", { className: "chip", text: colourLabel(product.colour) }),
+        ]),
+        el("div", { className: "card-actions product-actions" }, [
+          el("button", { className: "btn", type: "button", dataset: { add: "" }, text: "Add to cart" }),
+          el("button", {
+            className: "btn btn-secondary fav-btn",
+            type: "button",
+            dataset: { fav: "" },
+            "aria-pressed": String(saved),
+            text: saved ? "Saved" : "Save",
+          }),
+          el("a", { className: "btn btn-secondary", href: "checkout.html", text: "Demo checkout" }),
+        ]),
+        el("table", { className: "specs" }, [
+          el("tbody", {}, [
+            specRow("Mileage", `${product.mileage.toLocaleString()} km`),
+            specRow("Transmission", product.transmission),
+            specRow("Drivetrain", product.drivetrain),
+            specRow("Seats", String(product.seats)),
+            specRow("Fuel", product.fuels.map(fuelLabel).join(", ")),
+            specRow("Colour", colourLabel(product.colour)),
+          ]),
+        ]),
+        el("h2", { text: "Highlights" }),
+        el(
+          "ul",
+          { className: "highlights" },
+          product.highlights.map((item) => el("li", { text: item })),
+        ),
+      ]),
+    ]),
+  );
 
   root.querySelector("[data-thumbs]")?.addEventListener("click", (event) => {
     const button = event.target.closest("[data-thumb]");
     if (!button) return;
     const image = product.images[Number(button.dataset.thumb)];
     const main = root.querySelector("[data-main-image]");
-    main.src = image.src;
+    main.src = safeImageSrc(image.src);
     main.alt = image.alt;
     root.querySelectorAll("[data-thumb]").forEach((thumb) => {
       thumb.setAttribute("aria-current", String(thumb === button));
@@ -102,23 +132,29 @@ if (!product) {
     .filter((item) => item.id !== product.id && (item.fuel === product.fuel || item.make === product.make))
     .slice(0, 3);
 
-  relatedRoot.innerHTML = related.length
-    ? `<h2>More from the lot</h2>
-       <div class="grid">
-         ${related
-           .map(
-             (item) => `
-           <article class="card">
-             <a class="card-media" href="product.html?id=${item.id}">
-               <img src="${item.images[0].src}" alt="${item.images[0].alt}" loading="lazy">
-             </a>
-             <div class="card-body">
-               <h3><a href="product.html?id=${item.id}">${item.name}</a></h3>
-               <p class="price">${formatMoney(item.price)}</p>
-             </div>
-           </article>`,
-           )
-           .join("")}
-       </div>`
-    : "";
+  relatedRoot.replaceChildren();
+  if (related.length) {
+    relatedRoot.append(
+      el("h2", { text: "More from the lot" }),
+      el(
+        "div",
+        { className: "grid" },
+        related.map((item) =>
+          el("article", { className: "card" }, [
+            el("a", { className: "card-media", href: productHref(item.id) }, [
+              el("img", { src: safeImageSrc(item.images[0].src), alt: item.images[0].alt, loading: "lazy" }),
+            ]),
+            el("div", { className: "card-body" }, [
+              el("h3", {}, [el("a", { href: productHref(item.id), text: item.name })]),
+              el("p", { className: "price", text: formatMoney(item.price) }),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+function specRow(label, value) {
+  return el("tr", {}, [el("th", { text: label }), el("td", { text: value })]);
 }

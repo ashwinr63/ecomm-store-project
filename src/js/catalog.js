@@ -12,6 +12,7 @@ import {
 } from "./data.js";
 import { addToCart, isFavourite, toggleFavourite } from "./store.js";
 import { mountChrome, stars, toast } from "./chrome.js";
+import { clear, el, productHref, safeImageSrc } from "./dom.js";
 
 mountChrome();
 
@@ -75,84 +76,111 @@ function sorted(list) {
   return copy;
 }
 
+function checkbox(name, value, label, checked, extra = []) {
+  return el("label", { className: "check" }, [
+    el("input", { type: "checkbox", name, value, ...(checked ? { checked: true } : {}) }),
+    ` ${label}`,
+    ...extra,
+  ]);
+}
+
 function renderFilters() {
-  form.innerHTML = `
-    <h2>Filters</h2>
-    <fieldset class="filter-group">
-      <legend>Colour</legend>
-      ${COLOURS.map(
-        (colour) => `
-        <label class="check">
-          <input type="checkbox" name="colour" value="${colour.id}" ${state.colours.includes(colour.id) ? "checked" : ""}>
-          <span class="swatch" style="background:${colour.swatch}"></span>
-          ${colour.label}
-        </label>`,
-      ).join("")}
-    </fieldset>
-    <fieldset class="filter-group">
-      <legend>Fuel type</legend>
-      ${FUELS.map(
-        (fuel) => `
-        <label class="check">
-          <input type="checkbox" name="fuel" value="${fuel.id}" ${state.fuels.includes(fuel.id) ? "checked" : ""}>
-          ${fuel.label}
-        </label>`,
-      ).join("")}
-    </fieldset>
-    <fieldset class="filter-group">
-      <legend>Price</legend>
-      ${BANDS.map(
-        (band) => `
-        <label class="check">
-          <input type="checkbox" name="band" value="${band.id}" ${state.bands.includes(band.id) ? "checked" : ""}>
-          ${band.label} <span class="sr-only">${band.hint}</span>
-        </label>`,
-      ).join("")}
-    </fieldset>
-    <fieldset class="filter-group">
-      <legend>Rating</legend>
-      <label class="radio"><input type="radio" name="rating" value="0" ${state.rating === 0 ? "checked" : ""}> Any rating</label>
-      ${[4, 3, 2, 1]
-        .map(
-          (value) => `
-        <label class="radio">
-          <input type="radio" name="rating" value="${value}" ${state.rating === value ? "checked" : ""}>
-          ${value}+ stars
-        </label>`,
-        )
-        .join("")}
-    </fieldset>
-    <button class="btn btn-secondary btn-block" type="button" data-reset>Reset filters</button>
-  `;
+  form.replaceChildren(
+    el("h2", { text: "Filters" }),
+    el("fieldset", { className: "filter-group" }, [
+      el("legend", { text: "Colour" }),
+      ...COLOURS.map((colour) =>
+        checkbox("colour", colour.id, colour.label, state.colours.includes(colour.id), [
+          el("span", { className: `swatch swatch-${colour.id}` }),
+        ]),
+      ),
+    ]),
+    el("fieldset", { className: "filter-group" }, [
+      el("legend", { text: "Fuel type" }),
+      ...FUELS.map((fuel) => checkbox("fuel", fuel.id, fuel.label, state.fuels.includes(fuel.id))),
+    ]),
+    el("fieldset", { className: "filter-group" }, [
+      el("legend", { text: "Price" }),
+      ...BANDS.map((band) =>
+        checkbox("band", band.id, band.label, state.bands.includes(band.id), [
+          el("span", { className: "sr-only", text: band.hint }),
+        ]),
+      ),
+    ]),
+    el("fieldset", { className: "filter-group" }, [
+      el("legend", { text: "Rating" }),
+      el("label", { className: "radio" }, [
+        el("input", { type: "radio", name: "rating", value: "0", ...(state.rating === 0 ? { checked: true } : {}) }),
+        " Any rating",
+      ]),
+      ...[4, 3, 2, 1].map((value) =>
+        el("label", { className: "radio" }, [
+          el("input", {
+            type: "radio",
+            name: "rating",
+            value: String(value),
+            ...(state.rating === value ? { checked: true } : {}),
+          }),
+          ` ${value}+ stars`,
+        ]),
+      ),
+    ]),
+    el("button", {
+      className: "btn btn-secondary btn-block",
+      type: "button",
+      dataset: { reset: "" },
+      text: "Reset filters",
+    }),
+  );
 }
 
 function card(product) {
   const saved = isFavourite(product.id);
-  return `
-    <article class="card">
-      <a class="card-media" href="product.html?id=${product.id}">
-        <img src="${product.images[0].src}" alt="${product.images[0].alt}" width="640" height="400" loading="lazy">
-      </a>
-      <div class="card-body">
-        <div class="meta-row">
-          <span class="chip">${product.year}</span>
-          <span class="chip">${fuelLabel(product.fuel)}</span>
-          <span class="chip">${colourLabel(product.colour)}</span>
-        </div>
-        <h3><a href="product.html?id=${product.id}">${product.name}</a></h3>
-        <p class="stars" aria-label="${product.rating} out of 5 stars">${stars(product.rating)} <span>${product.rating.toFixed(1)}</span></p>
-        <div class="price-row">
-          <span class="price">${formatMoney(product.price)}</span>
-          ${product.compareAt ? `<span class="compare">${formatMoney(product.compareAt)}</span>` : ""}
-        </div>
-        <div class="card-actions">
-          <a class="btn" href="product.html?id=${product.id}">Details</a>
-          <button class="btn btn-secondary" type="button" data-add="${product.id}">Add to cart</button>
-          <button class="icon-btn fav-btn" type="button" data-fav="${product.id}" aria-pressed="${saved}" aria-label="${saved ? "Remove from favourites" : "Save to favourites"}">♥</button>
-        </div>
-      </div>
-    </article>
-  `;
+  const href = productHref(product.id);
+  return el("article", { className: "card" }, [
+    el("a", { className: "card-media", href }, [
+      el("img", {
+        src: safeImageSrc(product.images[0].src),
+        alt: product.images[0].alt,
+        width: "640",
+        height: "400",
+        loading: "lazy",
+      }),
+    ]),
+    el("div", { className: "card-body" }, [
+      el("div", { className: "meta-row" }, [
+        el("span", { className: "chip", text: String(product.year) }),
+        el("span", { className: "chip", text: fuelLabel(product.fuel) }),
+        el("span", { className: "chip", text: colourLabel(product.colour) }),
+      ]),
+      el("h3", {}, [el("a", { href, text: product.name })]),
+      el("p", { className: "stars", "aria-label": `${product.rating} out of 5 stars` }, [
+        `${stars(product.rating)} `,
+        el("span", { text: product.rating.toFixed(1) }),
+      ]),
+      el("div", { className: "price-row" }, [
+        el("span", { className: "price", text: formatMoney(product.price) }),
+        product.compareAt ? el("span", { className: "compare", text: formatMoney(product.compareAt) }) : null,
+      ]),
+      el("div", { className: "card-actions" }, [
+        el("a", { className: "btn", href, text: "Details" }),
+        el("button", {
+          className: "btn btn-secondary",
+          type: "button",
+          dataset: { add: product.id },
+          text: "Add to cart",
+        }),
+        el("button", {
+          className: "icon-btn fav-btn",
+          type: "button",
+          dataset: { fav: product.id },
+          "aria-pressed": String(saved),
+          "aria-label": saved ? "Remove from favourites" : "Save to favourites",
+          text: "♥",
+        }),
+      ]),
+    ]),
+  ]);
 }
 
 function render() {
@@ -166,18 +194,27 @@ function render() {
     ? `Showing ${start + 1}–${start + slice.length} of ${filtered.length} cars`
     : "No cars match those filters";
 
-  grid.innerHTML = slice.length
-    ? slice.map(card).join("")
-    : `<div class="empty"><h2>Nothing on the lot for that search</h2><p>Try clearing a colour or fuel filter, or search for Civic, Tesla, or hybrid.</p></div>`;
+  clear(grid);
+  if (slice.length) {
+    slice.forEach((product) => grid.append(card(product)));
+  } else {
+    grid.append(
+      el("div", { className: "empty" }, [
+        el("h2", { text: "Nothing on the lot for that search" }),
+        el("p", { text: "Try clearing a colour or fuel filter, or search for Civic, Tesla, or hybrid." }),
+      ]),
+    );
+  }
 
-  pager.innerHTML = "";
+  clear(pager);
   if (pages > 1) {
     for (let page = 1; page <= pages; page += 1) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "btn btn-secondary";
-      button.textContent = String(page);
-      if (page === state.page) button.setAttribute("aria-current", "page");
+      const button = el("button", {
+        type: "button",
+        className: "btn btn-secondary",
+        text: String(page),
+        ...(page === state.page ? { "aria-current": "page" } : {}),
+      });
       button.addEventListener("click", () => {
         state.page = page;
         writeUrl();
@@ -203,7 +240,9 @@ function syncFromForm() {
 
 paramsFromUrl();
 search.value = state.q;
-sort.innerHTML = SORTS.map((item) => `<option value="${item.id}">${item.label}</option>`).join("");
+sort.replaceChildren(
+  ...SORTS.map((item) => el("option", { value: item.id, text: item.label })),
+);
 sort.value = state.sort;
 renderFilters();
 render();

@@ -306,6 +306,12 @@ h1 {
   flex: none;
 }
 
+.swatch-black { background: #1c1c1c; }
+.swatch-white { background: #f4f1ea; }
+.swatch-grey { background: #8b8f93; }
+.swatch-red { background: #b42318; }
+.swatch-blue { background: #1d4f91; }
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -429,6 +435,10 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.product-actions {
+  margin: 18px 0;
 }
 
 .card-actions .btn {
