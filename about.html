@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About · Shelby Auto Company</title>
+    <meta name="description" content="About the Shelby Auto Company demo lot and how the storefront works." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/js/static-page.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to about</a>
+    <header class="site-header" data-header></header>
+    <main id="main" class="wrap">
+      <section class="page-hero">
+        <p class="eyebrow">The original brief, rebuilt</p>
+        <h1>About the lot</h1>
+        <p class="lede">
+          Shelby Auto Company started as a class project called Sale of Cars. This version keeps that name and the filter-first inventory, then makes the store actually work.
+        </p>
+      </section>
+      <div class="panel">
+        <h2>How the demo is built</h2>
+        <p>
+          Inventory lives in a local data file. The catalog, product page, cart, favourites, and checkout all read that same list. Cart and favourites stay in this browser through localStorage.
+        </p>
+        <p>
+          Checkout is a demonstration. It validates the form, stores a confirmation locally, and clears the cart. No card is charged and no server receives the order.
+        </p>
+        <p>
+          Vehicle photographs are either from the original project or from Wikimedia Commons under free licences. Prices and availability are fictional.
+        </p>
+      </div>
+    </main>
+    <footer class="site-footer" data-footer></footer>
+  </body>
+</html>

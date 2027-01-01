@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contact · Shelby Auto Company</title>
+    <meta name="description" content="Contact the Shelby Auto Company demo lot." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/js/static-page.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to contact</a>
+    <header class="site-header" data-header></header>
+    <main id="main" class="wrap">
+      <section class="page-hero">
+        <p class="eyebrow">Demo contact form</p>
+        <h1>Ask about a car</h1>
+        <p class="lede">This form stays in the browser. It does not send email.</p>
+      </section>
+      <form class="panel" data-contact-form>
+        <div class="form-grid">
+          <label class="field">Name<input name="name" required autocomplete="name" /></label>
+          <label class="field">Email<input name="email" type="email" required autocomplete="email" /></label>
+          <label class="field full">Message<textarea name="message" rows="5" required></textarea></label>
+        </div>
+        <p class="notice" data-contact-note hidden></p>
+        <button class="btn" type="submit">Send demo message</button>
+      </form>
+    </main>
+    <footer class="site-footer" data-footer></footer>
+  </body>
+</html>

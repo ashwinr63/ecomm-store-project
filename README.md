@@ -1,18 +1,78 @@
-# Web Design & Development 1
-## E-Comm Webstore: PART 2
+# Shelby Auto Company
 
-### Outline
+A static car storefront rebuilt from the original **Sale of Cars** class demo. The live site is a public Netlify deploy: no login, no server, and no API keys.
 
-Read and complete the steps in the following two documents:
+## Features
 
-- [Content walk through](https://www.notion.so/juneate/Webstore-Part-2-Content-82e34001fca54aac93b7d1e9053a5927)
-- [Styling walk through](https://www.notion.so/juneate/Webstore-Part-2-Style-b057567610534569b33fb5bfdb34ce6b)
+- Inventory catalog with search, colour, fuel, price-band, and rating filters
+- Price and rating sort, plus pagination
+- One data-driven product page (`product.html?id=...`) instead of duplicated HTML
+- Cart and favourites stored in `localStorage`
+- Demo-only checkout that validates a form, stores a local confirmation, and clears the cart
+- Responsive layout for desktop and mobile, including a working menu button
 
-### Submission
+## Stack
 
-- This project will be uploaded to your personal Github account as a public repository
-- Commits must be made prior to the due dates to be considered
-- Github Pages must be activated on your site can be viewed live on the web
-- The live url must be added to appropriate field of the repository's "About" (top-right)
-- Both urls (code, and live) will be collected prior to the first deliverable being due
-- See the [project overview](https://www.notion.so/juneate/Project-Webstore-28443f753b344d60b0176a24e14f17c9) for details on submissions, as well as a form
+- HTML, CSS, and vanilla JavaScript
+- [Vite](https://vitejs.dev/) multi-page build
+- Local inventory data in `src/js/data.js`
+- Optimized images in `public/img/`
+
+## Screenshots
+
+### Desktop
+
+![Desktop catalog](docs/screenshots/desktop-catalog.png)
+
+![Desktop filters](docs/screenshots/desktop-filters.png)
+
+![Desktop product page](docs/screenshots/desktop-product.png)
+
+![Desktop cart](docs/screenshots/desktop-cart.png)
+
+![Desktop demo checkout](docs/screenshots/desktop-checkout.png)
+
+### Mobile
+
+![Mobile catalog](docs/screenshots/mobile-catalog.png)
+
+![Mobile product page](docs/screenshots/mobile-product.png)
+
+![Mobile cart](docs/screenshots/mobile-cart.png)
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Production build:
+
+```bash
+npm run build
+npm run preview
+```
+
+Vite writes the static site to `dist/`.
+
+## Deploy
+
+Netlify reads `netlify.toml` from the repo root:
+
+- Base: `/`
+- Build command: `npm run build`
+- Publish directory: `dist`
+
+The original public demo lived at [https://ashwinr63-ecomm-store-project.netlify.app/](https://ashwinr63-ecomm-store-project.netlify.app/). After this branch is merged, that site should rebuild from the new static output.
+
+## What was broken
+
+- `js/script.js` queried a missing `.nav-toggle-container` button. The thrown error stopped the catalog script before any cars rendered.
+- Price sort used `y.prod-price`, which is invalid JavaScript.
+- `product.html` showed a full-resolution Civic photo with no responsive constraint, so the page overflowed sideways.
+- Filter CSS hid or misaligned the panel across breakpoints, and several filter groups had no matching inventory.
+
+## Photo credits
+
+Original project photos are used where they still fit. Additional vehicle photos come from Wikimedia Commons under free licences. Prices, ratings, and availability are fictional demo data.
