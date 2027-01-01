@@ -6,6 +6,7 @@ const root = import.meta.dirname;
 export default defineConfig({
   base: "/",
   build: {
+    sourcemap: false,
     rollupOptions: {
       input: {
         main: resolve(root, "index.html"),
