@@ -468,6 +468,14 @@ textarea {
   background: #2b2622;
 }
 
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: #3f3832;
+  color: var(--paper);
+  cursor: not-allowed;
+  transform: none;
+}
+
 .btn-secondary {
   background: var(--paper-2);
   color: var(--ink);
@@ -475,6 +483,30 @@ textarea {
 
 .btn-secondary:hover {
   background: #e6d8c3;
+}
+
+.btn-secondary:disabled,
+.btn-secondary[aria-disabled="true"] {
+  background: #e6d8c3;
+  color: var(--ink);
+}
+
+.summary .btn {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.summary .btn:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.summary .btn:disabled,
+.summary .btn[aria-disabled="true"] {
+  background: #e6d8c3;
+  color: var(--ink);
+  cursor: not-allowed;
+  transform: none;
 }
 
 .btn-block {
